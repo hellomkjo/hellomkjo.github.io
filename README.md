@@ -1,59 +1,129 @@
-# 심리상담센터 안녕 홈페이지 (v4)
+# 심리상담센터 안녕 홈페이지 (v5)
+
+GitHub Pages 의 기본 Jekyll 빌드로 동작합니다. 글은 md 파일 하나를 정해진 폴더에 올리면 목록, 상세, 홈 최근 글에 자동으로 반영됩니다. 글 목록 파일을 손으로 고칠 일은 없습니다.
+
+이 README 와 `tools/` 는 사이트에 올라가지 않습니다 (`_config.yml` 의 exclude).
 
 ## 파일 구성
 
-- `index.html`: 홈페이지 전체 (홈, 글 목록, 글 상세 화면이 한 파일에 있음)
-- `assets/profile.png`: 프로필 일러스트
-- `posts/posts.json`: 글 목록 (제목, 날짜, 상태, 요약)
-- `posts/*.md`: 글 본문 (Markdown)
-- `.nojekyll`: GitHub Pages가 파일을 그대로 올리도록 하는 설정 파일
+| 파일, 폴더 | 내용 |
+| --- | --- |
+| `index.html` | 홈페이지 화면 전체 (홈, 글 목록, 글 상세가 한 파일에 있음) |
+| `assets/css/site.css` | 스타일 |
+| `assets/js/app.js` | 화면 전환, 글 목록과 본문 표시 (본문은 DOMPurify 로 정리) |
+| `assets/profile.png` | 프로필 그림 |
+| `assets/posts/` | 글에 넣을 사진을 올리는 폴더 (본문에서 `/assets/posts/파일.jpg` 로 씀) |
+| `_counseling/` | 심리상담 글 (md 파일 하나가 글 하나) |
+| `_supervision/` | 수퍼비전 글 |
+| `posts.json` | 빌드할 때 두 폴더의 글을 모아 글 목록 JSON 을 만드는 틀 (Liquid). 손으로 고치지 않음 |
+| `_config.yml` | Jekyll 설정 (글 폴더, 미래 날짜 글 표시, 사이트에서 뺄 파일, 본문 기호 처리) |
+| `tools/` | DS 용 확인 도구 (재현 빌드, 글 검사기, 로컬 서버, 미리보기 묶음). 사용법은 `tools/README-tools.md` |
 
 ## 화면 주소
 
 - 홈: `/`
-- 심리상담 글 목록: `/#counseling`
-- 수퍼비전 글 목록: `/#supervision`
-- 글 상세: `/#post-글아이디` (예: `/#post-supervision-individual`)
+- 심리상담 글 목록: `/#counseling`, 수퍼비전 글 목록: `/#supervision`
+- 글 상세: `/#post-파일이름` (예: `_supervision/2027-01-supervision-spring.md` 는 `/#post-2027-01-supervision-spring`)
 
-## 새 글 올리는 방법
+## 새 글 올리기
 
-1. `posts/` 폴더에 본문 파일을 만듭니다. 예: `posts/supervision-2027-spring.md`
-2. `posts/posts.json` 의 `posts` 목록에 아래 형식으로 한 항목을 추가합니다.
+1. 분류에 맞는 폴더에 md 파일 하나를 만듭니다: 심리상담은 `_counseling/`, 수퍼비전은 `_supervision/`.
+2. 파일 이름은 영문 소문자, 숫자, 하이픈만 쓰고 `.md` 로 끝냅니다. 예: `2027-01-supervision-spring.md`. 파일 이름(확장자 제외)이 글 주소가 되므로 두 폴더 전체에서 겹치지 않게 합니다.
+3. 파일 맨 위에 아래 형식의 정보(front matter)를 쓰고, 빈 줄 하나 뒤에 본문을 마크다운으로 씁니다.
+4. GitHub 에 커밋하면 몇 분 뒤 반영됩니다. 저장소의 Actions 탭에서 빌드 결과(초록 체크 또는 빨간 X)를 볼 수 있습니다.
 
-```json
-{
-  "id": "supervision-2027-spring",
-  "category": "supervision",
-  "title": "2027년 상반기 수퍼비전 모집 안내",
-  "date": "2027-01-05",
-  "status": "open",
-  "summary": "목록에 보일 한두 줄 요약",
-  "file": "posts/supervision-2027-spring.md",
-  "apply": true,
-  "applyUrl": "",
-  "example": false
-}
+```
+---
+title: "2027년 상반기 수퍼비전 모집 안내"
+date: 2027-01-05
+status: open
+summary: "목록에 보일 한두 줄 소개"
+apply: true
+apply_url: ""
+---
+
+본문 (마크다운)
 ```
 
-| 항목 | 값 |
+| 항목 | 필수 | 쓰는 값 | 비었거나 잘못됐을 때 |
+| --- | --- | --- | --- |
+| `title` | 필수 | 큰따옴표로 감싼 제목 | 없거나 빈 값이면 사이트에 나오지 않음 (아래 "제목 규칙") |
+| `date` | 필수 | `YYYY-MM-DD` (예: `2027-01-05`) | 없으면 날짜 표시 없이 목록 맨 아래. 날짜로 읽을 수 없는 값이면 빌드 전체 실패 |
+| `status` | 선택 | `open` (모집중), `always` (상시 신청), `closed` (마감) | 그 밖의 값, 대문자(`Open`), 빈 값은 표시 없음 |
+| `summary` | 선택 | 큰따옴표로 감싼 한두 줄 | 목록에 요약 줄 없음 |
+| `apply` | 선택 | `true` 또는 `false` (따옴표 없이) | `false` 로 취급. 오른쪽 상자 제목이 "문의" |
+| `apply_url` | 선택 | `https://` 로 시작하는 신청서 주소, 큰따옴표 | `apply: true` 이고 https 주소일 때만 "신청서 작성하기" 버튼 |
+| `published` | 선택 | `false` (따옴표 없이) 이면 사이트에서 숨김 | 공개. `"false"` 처럼 따옴표를 치면 공개됨 |
+| `example` | 견본 전용 | `true` 이면 "예시 글" 표시와 안내 문구 | 실제 글에는 쓰지 않음 |
+
+- 맨 위 정보는 첫 줄의 `---` 로 시작해 `---` 줄로 닫아야 합니다.
+- 본문은 kramdown GFM (GitHub Pages 기본) 입니다. 줄만 바꾸면 같은 문단으로 이어지고, 문단을 나누려면 빈 줄을 넣습니다.
+- 본문의 큰 제목은 `##` 부터 씁니다 (글 제목은 `title` 이 맡음. `#` 을 써도 화면에서는 `##` 크기로 바뀜).
+
+### 제목 규칙
+
+`title` 이 없으면 Jekyll 은 파일 이름으로 영문 제목을 자동으로 만듭니다 (`notice-board.md` 는 "Notice Board", 날짜로 시작하는 이름은 날짜를 뺀 부분). 이 사이트는 이렇게 자동으로 만들어진 제목과 같은 제목의 글을 목록에서 뺍니다. 그래서 title 을 빠뜨린 글, `title:` 뒤가 빈 글, 맨 위 정보를 닫는 `---` 가 빠진 글(이 경우 `published: false` 도 읽히지 않음)은 사이트에 나오지 않습니다.
+
+알려진 부작용: 파일 이름과 똑같은 영문 제목을 직접 쓴 글(예: `notice.md` 에 `title: "Notice"`)도 빠집니다. 제목은 한글로 쓰거나 파일 이름과 다르게 씁니다.
+
+### 견본 글 4개
+
+`_counseling/counseling-first-session.md`, `_counseling/counseling-online-guide.md`, `_supervision/supervision-case-report.md`, `_supervision/supervision-individual.md` 는 `published: false`, `example: true` 인 견본입니다. 사이트에는 나오지 않습니다. 지우지 말고, 복사해서 새 글을 만들 때는 새 파일 이름으로 저장하고 `published`, `example` 두 줄을 지웁니다.
+
+## 글 고치기, 마감, 숨기기, 지우기
+
+- 고치기: GitHub 에서 파일을 열어 연필 단추로 고친 뒤 커밋합니다. 맨 위 정보의 `published: false` 줄은 숨기고 싶은 동안 그대로 둡니다.
+- 마감: `status: closed`
+- 숨기기: 맨 위 정보에 `published: false` 한 줄 추가
+- 지우기: GitHub 에서 파일 삭제
+
+공개 범위: 이 저장소는 공개 저장소입니다. 숨기기와 지우기는 사이트에서만 안 보이게 할 뿐이고, 저장소와 커밋 기록에서는 누구나 볼 수 있습니다. 공개되면 안 되는 내용(내담자 정보 등)을 실수로 올렸다면 파일을 지우는 것만으로는 부족하니 바로 DS 에게 알립니다.
+
+## 흔한 실수별 동작
+
+| 실수 | 결과 |
 | --- | --- |
-| id | 영문 소문자, 숫자, 하이픈만 사용. 주소에 쓰임 |
-| category | `counseling` (심리상담) 또는 `supervision` (수퍼비전) |
-| date | `YYYY-MM-DD`. 최신 날짜가 목록 위에 표시됨 |
-| status | `open` 모집중, `always` 상시 신청, `closed` 마감, 빈 값이면 표시 없음 |
-| apply | `true` 이면 오른쪽 박스 제목이 "신청 및 문의" |
-| applyUrl | 신청서 링크(https로 시작)가 있으면 "신청서 작성하기" 버튼 표시 |
-| example | `true` 이면 "예시 글" 표시. 실제 글은 `false` |
+| `title` 줄 없음, `title:` 뒤가 빈 값 | 그 글만 사이트에 나오지 않음 (빌드는 성공, 초록 체크). 주소로 열면 "글을 찾을 수 없습니다" |
+| 맨 위 정보를 닫는 `---` 없음 | 그 글만 나오지 않음. `published: false` 였던 초안도 공개되지 않음 |
+| 첫 줄이 `---` 가 아님 (Gemini 코드 상자의 백틱 줄이 남은 경우 등) | 글로 인식되지 않아 나오지 않음 |
+| 따옴표 없는 제목에 콜론과 공백 (`title: 안내: 2027년`) | 맨 위 정보를 읽지 못해 그 글만 나오지 않음 (빌드는 성공, 초록 체크). 제목을 큰따옴표로 감싸면 해결 |
+| 따옴표 없는 제목에 `#` (`title: 안내 #2`) | `#` 뒤가 지워져 제목이 "안내" 로 나옴 |
+| 날짜 `2027.01.05`, `2027/01/05`, `2027-1-5` | 받아들여져 2027-01-05 로 표시 |
+| 날짜 `2027년 1월 5일`, `내일` 처럼 날짜로 읽을 수 없는 값 | 빌드 전체 실패 (Actions 빨간 X). 사이트는 직전 상태를 유지하고 그 뒤에 올린 글도 반영되지 않음 |
+| `date` 줄 없음 | 날짜 표시 없이 목록 맨 아래 |
+| 한글 파일 이름 (`첫상담-안내.md`) | 사이트에서는 열리지만 주소가 `#post-%EC%B2%AB...` 처럼 길게 바뀜. DS 의 미리보기에서는 열리지 않음 |
+| 파일 이름에 공백, 대문자 | 동작은 하나 주소가 어색해짐. 규칙대로 영문 소문자, 숫자, 하이픈만 |
+| 두 폴더에 같은 파일 이름 | 하나만 나옴 |
+| `published: "false"` (따옴표) | 숨겨지지 않고 공개됨 |
+| `apply: "true"` (따옴표) | `false` 로 취급 ("문의" 상자, 버튼 없음) |
+| `apply_url` 이 `http://` 로 시작하거나 빈 값 | 신청서 버튼 없음 |
+| `status` 오타나 대문자 | 상태 표시 없음 |
+| 루트나 `counseling/` (밑줄 없음) 폴더에 md 파일 | 글 목록에는 나오지 않지만 별도 페이지로 공개될 수 있음. 정해진 두 폴더에만 올림 |
+| `_Counseling/`, `_counselling/` 처럼 다른 이름의 밑줄 폴더 | 무시되어 나오지 않음 |
+| 본문에 `{{` 또는 `{%` | Jekyll 이 명령으로 읽어 글자가 바뀌거나 사라짐. 짝이 맞지 않으면 빌드 실패 |
+| 본문 문장 속 `---`, `--` | 글자 그대로 나옴 (줄 하나에 `---` 만 있으면 구분선) |
+| 본문에 HTML, `<style>`, `<script>`, `style="..."` | 화면에서 제거됨 (DOMPurify) |
+| 줄만 바꾸고 빈 줄 없음 | 앞 줄과 같은 문단으로 이어짐 |
+
+## `.nojekyll` 파일을 만들지 마세요
+
+v4 는 `.nojekyll` 로 Jekyll 을 끄고 글 목록을 손으로 관리했습니다. v5 는 Jekyll 이 `posts.json` 틀로 글 목록을 만들기 때문에, `.nojekyll` 이 있으면 틀이 그대로 나가 글 목록 전체가 동작하지 않습니다. 저장소에 `.nojekyll` 이 생기면 바로 지웁니다.
+
+## 확인 도구와 가이드
+
+- DS 용 확인: `python3 tools/build.py` (실제 사이트와 같은 조건), `python3 tools/build.py --unpublished` (견본 포함), `python3 tools/check_posts.py` (글 검사). 자세한 내용은 `tools/README-tools.md`. 재현 빌드는 실제 GitHub 빌드를 흉내 낸 것이라 최종 확인은 배포 후 GitHub 빌드 결과로 합니다.
+- 글 올리는 분을 위한 작업 가이드(슬라이드 PDF)는 저장소 밖에서 따로 전달합니다 (`hellomkjo-guide-v2.pdf`).
 
 ## 남은 할 일
 
-- 현재 글 목록은 비어 있음 (예시 글은 배포에서 제외). 실제 안내 글을 위 방법으로 추가
-- 심리상담센터 안녕 대표 시작 시기, 수퍼바이저 취득 시기 입력
+- 실제 안내 글 추가 (지금 공개 글은 0개이고 견본 4개만 있음)
+- 심리상담센터 안녕 대표 시작 시기, 한국상담심리학회 수퍼바이저 취득 시기 입력
 
-## 배포 메모 (아직 진행하지 않음)
+## 배포 메모 (오케스트레이터, DS)
 
-- 대상 저장소: `hellomkjo.github.io` (현재 al-folio Jekyll 테마 사이트)
+- 대상 저장소: `hellomkjo.github.io` (공개 저장소, main 브랜치 루트에서 GitHub Pages 배포). 현재 v4 (정적 파일)
 - 배포 전 기존 사이트를 별도 브랜치로 백업
-- 저장소 루트를 이 폴더의 파일로 교체
-- Settings > Pages 에서 배포 소스 브랜치 확인
-- 커스텀 도메인: Settings > Pages > Custom domain 입력, 도메인 업체 DNS에 GitHub Pages 안내 레코드 등록, Enforce HTTPS 체크
+- 저장소 루트를 이 폴더의 파일로 바꿀 때 v4 의 `.nojekyll` 과 `posts/` 폴더를 반드시 지움 (덮어쓰기만 하면 남음)
+- 첫 빌드 뒤 확인: Actions 로그의 경고, 실제 `/posts.json` 이 재현 빌드(`tools/build.py`) 결과와 같은지, 본문이 HTML 로 보이는지(DOMPurify 3.4.18 을 jsDelivr 에서 불러옴, 무결성 검사 포함)
+- Settings > Pages 에서 배포 소스 브랜치 확인. 저장소 설정 변경이나 GitHub Actions 추가는 필요 없음
+- 커스텀 도메인: Settings > Pages > Custom domain 입력, 도메인 업체 DNS 에 GitHub Pages 안내 레코드 등록, Enforce HTTPS 체크

@@ -1,0 +1,36 @@
+# 심리상담센터 안녕 홈페이지 설정
+# GitHub Pages 기본 Jekyll 빌드로 posts.json 을 만들기 위한 최소 설정입니다.
+# 글은 _counseling/ (심리상담), _supervision/ (수퍼비전) 폴더에 md 파일로 추가합니다.
+# markdown, kramdown 은 GitHub Pages 기본값(GFM, hard_wrap 꺼짐 등)을 쓰고, 아래 typographic_symbols 하나만 더합니다.
+
+title: "심리상담센터 안녕"
+description: "심리상담센터 안녕 대표, 상담심리사 1급 조민경의 소개와 심리상담, 수퍼비전 안내"
+
+# 시간이 든 날짜를 한국 시간 기준으로 계산합니다.
+timezone: Asia/Seoul
+
+# 날짜가 미래인 글도 숨기지 않습니다.
+future: true
+
+# 본문의 --- 와 -- 를 긴 줄표 문자로 바꾸지 않고 글자 그대로 둡니다 (사이트에 쓰지 않는 문자가 생기지 않게).
+# GitHub Pages 기본값과 강제 값에 없는 항목이라 나머지 kramdown 설정은 그대로 유지됩니다.
+kramdown:
+  typographic_symbols: { mdash: "---", ndash: "--" }
+
+# 글 폴더. 개별 페이지는 만들지 않고 posts.json 에만 담습니다.
+collections:
+  counseling:
+    output: false
+  supervision:
+    output: false
+
+# 사이트에 올리지 않을 파일과 폴더
+# (이 목록이 GitHub Pages 기본값을 대체하므로 기본값의 CNAME 도 함께 적음)
+exclude:
+  - CNAME
+  - README.md
+  - tools
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - node_modules

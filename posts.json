@@ -1,0 +1,38 @@
+---
+layout: null
+---
+{%- comment -%}
+  글 목록 JSON (빌드할 때 자동으로 만들어짐. 손으로 고치지 않음)
+  _counseling/, _supervision/ 폴더의 글을 합쳐 날짜 최신순으로 내보냄.
+  글 아이디는 파일 이름에서 .md 를 뺀 값.
+  제목이 빈 글, 제목이 Jekyll 자동 제목(파일 이름 slug 의 하이픈을 공백으로, 낱말 첫 글자 대문자)과
+  같은 글은 넣지 않음: title 이 없거나 닫는 --- 가 빠진 글(published 도 무시됨)이 공개되지 않게 하려는 것.
+  쉼표는 sep 변수로 처리해 글이 0개여도 올바른 JSON 이 되게 함.
+{%- endcomment -%}
+{%- assign all_docs = site.counseling | concat: site.supervision | sort: "date" -%}
+{%- assign sep = "" -%}
+{"posts":[
+{%- for doc in all_docs reversed -%}
+{%- assign t = doc.title | default: "" -%}
+{%- assign auto_title = "" -%}
+{%- assign slug_words = doc.slug | split: "-" -%}
+{%- for w in slug_words -%}
+{%- assign cw = w | capitalize -%}
+{%- if forloop.first -%}{%- assign auto_title = cw -%}{%- else -%}{%- assign auto_title = auto_title | append: " " | append: cw -%}{%- endif -%}
+{%- endfor -%}
+{%- if t != "" and t != auto_title -%}
+{{ sep }}
+{"id":{{ doc.relative_path | split: "/" | last | remove: ".md" | jsonify }},
+"category":{{ doc.collection | jsonify }},
+"title":{{ t | jsonify }},
+"date":{{ doc.date | date: "%Y-%m-%d" | jsonify }},
+"status":{{ doc.status | default: "" | jsonify }},
+"summary":{{ doc.summary | default: "" | jsonify }},
+"apply":{% if doc.apply == true %}true{% else %}false{% endif %},
+"applyUrl":{{ doc.apply_url | default: "" | jsonify }},
+"example":{% if doc.example == true %}true{% else %}false{% endif %},
+"html":{{ doc.content | markdownify | jsonify }}}
+{%- assign sep = "," -%}
+{%- endif -%}
+{%- endfor %}
+]}
